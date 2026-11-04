@@ -1,5 +1,9 @@
 # FeedFilter Changelog
 
+## 1.2.2
+
+* Allow passing token to admin UI via `?token=` query parameter
+
 ## 1.2.1.1
 
 * Upgrade dependencies

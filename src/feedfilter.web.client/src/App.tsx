@@ -1,4 +1,4 @@
-import { type ReactElement } from "react";
+import { type ReactElement, useEffect } from "react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { Redirect, Router, Route, useLocation } from "wouter";
@@ -36,6 +36,13 @@ export default function App(): ReactElement {
   const [location, navigate] = useLocation();
   const token = useFeedFilterStore((store) => store.token);
   const isAuthenticated = token !== undefined;
+  const init = useFeedFilterStore((state) => state.init);
+  useEffect(() => {
+    const urlToken = new URLSearchParams(window.location.search).get("token");
+    if (urlToken != undefined) {
+      init(urlToken);
+    }
+  }, [init]);
 
   return (
     <ThemeProvider theme={appTheme}>
