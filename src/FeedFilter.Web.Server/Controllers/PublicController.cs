@@ -59,6 +59,24 @@ public class PublicController(
         return Results.NotFound();
       }
 
+      var remoteUrl = configuration.GetValue("HealthCheck:RemoteUrl", Constants.DefaultHealthCheckRemoteUrl);
+      if (!string.IsNullOrWhiteSpace(remoteUrl))
+      {
+        var httpClient = httpClientFactory.CreateClient(Constants.ProxyHttpClientName);
+        using var request = new HttpRequestMessage(HttpMethod.Get, remoteUrl);
+        request.Headers.UserAgent.TryParseAdd(Constants.UserAgentString);
+        using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+          logger.LogError(
+              "Health check failed: Remote URL '{RemoteUrl}' returned status code {StatusCode} {StatusCodeName}",
+              remoteUrl,
+              (int)response.StatusCode,
+              response.StatusCode);
+          return Results.InternalServerError();
+        }
+      }
+
       logger.LogTrace("Health check OK: {FeedCount} feeds, {RuleCount} rules", feedCount, ruleCount);
       return Results.NoContent();
     }
