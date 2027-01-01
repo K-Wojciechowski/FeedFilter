@@ -6,7 +6,9 @@ namespace FeedFilter.Core;
 
 internal class XmlParser : IXmlParser {
   public ParsedXml Parse(string xml) {
-    var reader = new XmlTextReader(xml, XmlNodeType.Document, null);
+    var sanitizedXml = string.Create(xml.Length, xml, SanitizeXml);
+
+    var reader = new XmlTextReader(sanitizedXml, XmlNodeType.Document, null);
     var document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
 
     var manager = new XmlNamespaceManager(reader.NameTable);
@@ -15,5 +17,15 @@ internal class XmlParser : IXmlParser {
     manager.AddNamespace("dc", "http://purl.org/dc/elements/1.1/");
 
     return new ParsedXml(document, manager);
+  }
+
+  private static void SanitizeXml(Span<char> destination, string source) {
+    var sourceSpan = source.AsSpan();
+    for (var i = 0; i < sourceSpan.Length; i++) {
+      var character = sourceSpan[i];
+      destination[i] = character < 0x20 && character is not '\t' and not '\n' and not '\r'
+          ? ' '
+          : character;
+    }
   }
 }

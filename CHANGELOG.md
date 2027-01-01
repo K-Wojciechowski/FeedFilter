@@ -1,5 +1,9 @@
 # FeedFilter Changelog
 
+## 1.2.3
+
+* Ignore ASCII control characters in XML documents
+
 ## 1.2.2
 
 * Allow passing token to admin UI via `?token=` query parameter
